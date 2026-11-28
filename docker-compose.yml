@@ -33,6 +33,7 @@ services:
         condition: service_healthy
     environment:
       ASPNETCORE_ENVIRONMENT: Production
+      DOTNET_gcServer: "0"   # lighter "workstation" garbage collector: uses less memory on a small (512 MB) server
       ConnectionStrings__FinanceDb: "Host=db;Port=5432;Database=dollarshark;Username=dollarshark;Password=${DB_PASSWORD};GSS Encryption Mode=Disable"
       Database__MigrateOnStartup: "true"
       FrontendOrigin: ${SITE_URL:?Set SITE_URL in .env}
