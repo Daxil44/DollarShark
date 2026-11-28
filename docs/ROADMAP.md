@@ -121,14 +121,16 @@ Suggested PRs: (1) production setup + error handling + upload limit → (2) CI �
 
 ### Stage 9 — Production verification and launch 🎉 *(hosting Phase 7)*
 
-- [ ] Test two or more separate user accounts
-- [ ] Test file upload and access permissions
-- [ ] Test data persistence after container restart
+- [x] Test two or more separate user accounts (each sees only its own data)
+- [x] Test file upload and access permissions
+- [x] Test data persistence after container restart (still signed in, data intact)
+- [x] Delete-account check on the live site
 - [x] Test backup recovery (`restore.sh test` passed on the live server, Stage 7)
 - [x] Outside security check: https redirect, valid certificate, only ports 22/80/443 open, API returns 401 without login
 - [x] HSTS + Permissions-Policy headers on every page (Caddy)
-- [ ] Email check: sign-up confirmation and password-reset emails arrive (real Gmail)
-- [ ] Review logs, resource usage and security
+- [x] Email check: sign-up confirmation and password-reset emails arrive (real Gmail)
+- [x] Review resource usage: 512 MB RAM (~126 MB free + 2 GB swap), disk 51% — API switched to the lighter workstation GC
+- [ ] MFA on the AWS root account (last item before inviting friends)
 
 **Done when:** everything passes — invite friends.
 
