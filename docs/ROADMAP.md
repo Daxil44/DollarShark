@@ -82,7 +82,7 @@ Suggested PRs: (1) production setup + error handling + upload limit → (2) CI �
 - [x] Static IP, SSH key access, firewall (only 22, 80, 443)
 - [ ] Basic Linux server administration
 - [x] Install Docker and Docker Compose
-- [ ] MFA on the AWS root account
+- [x] MFA on the AWS sign-in profile (this account signs in through an AWS profile; AWS manages the root user)
 
 **Done when:** you can SSH in and run `docker --version`.
 
@@ -130,7 +130,9 @@ Suggested PRs: (1) production setup + error handling + upload limit → (2) CI �
 - [x] HSTS + Permissions-Policy headers on every page (Caddy)
 - [x] Email check: sign-up confirmation and password-reset emails arrive (real Gmail)
 - [x] Review resource usage: 512 MB RAM (~126 MB free + 2 GB swap), disk 51% — API switched to the lighter workstation GC
-- [ ] MFA on the AWS root account (last item before inviting friends)
+- [x] MFA on the AWS sign-in profile (+ recovery email)
+
+🎉 **v1 launched (2026-11-28)** — invite friends. Reminder: AWS Free plan ends ~late May 2027 → upgrade the plan in early May.
 
 **Done when:** everything passes — invite friends.
 
