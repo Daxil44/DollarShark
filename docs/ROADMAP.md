@@ -114,8 +114,8 @@ Suggested PRs: (1) production setup + error handling + upload limit → (2) CI �
 - [x] Deploy changes to Lightsail (SSH key that may only run `git pull && sh deploy.sh`)
 - [x] Deployment health checks (`/health`) with automatic rollback (`deploy.sh`)
 - [x] Rollback procedure: `sh deploy.sh <commit-id>` (docs/deployment.md § 8d)
-- [ ] One-time setup: deploy key + 3 GitHub secrets, first automatic deploy, images made public
-- [ ] Practise a rollback on the live server
+- [x] One-time setup: deploy key + 3 GitHub secrets, first automatic deploy, images made public
+- [x] Practise a rollback on the live server (2026-11-28)
 
 **Done when:** merging to `main` deploys automatically and a rollback has been practised.
 
@@ -124,7 +124,10 @@ Suggested PRs: (1) production setup + error handling + upload limit → (2) CI �
 - [ ] Test two or more separate user accounts
 - [ ] Test file upload and access permissions
 - [ ] Test data persistence after container restart
-- [ ] Test backup recovery
+- [x] Test backup recovery (`restore.sh test` passed on the live server, Stage 7)
+- [x] Outside security check: https redirect, valid certificate, only ports 22/80/443 open, API returns 401 without login
+- [x] HSTS + Permissions-Policy headers on every page (Caddy)
+- [ ] Email check: sign-up confirmation and password-reset emails arrive (real Gmail)
 - [ ] Review logs, resource usage and security
 
 **Done when:** everything passes — invite friends.

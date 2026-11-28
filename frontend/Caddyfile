@@ -8,6 +8,10 @@
 	}
 
 	header {
+		# Browsers remember for 180 days to use only HTTPS for this site (ignored on plain-http local tests).
+		Strict-Transport-Security "max-age=15552000"
+		# The app never uses these browser features; turn them off for every page.
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
 		X-Content-Type-Options nosniff
 		X-Frame-Options DENY
 		Referrer-Policy strict-origin-when-cross-origin
