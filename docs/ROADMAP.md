@@ -143,7 +143,7 @@ Suggested PRs: (1) production setup + error handling + upload limit → (2) CI �
 
 ### Stage 10 — Quick wins
 - [ ] Export to CSV
-- [ ] Smaller page download (load chart code only on the Dashboard)
+- [x] Smaller page download: every page loads on demand, charts only on the Dashboard, React/Bootstrap/charts in separate long-cached files (first visit ≈ 106 KB of JavaScript instead of 293 KB, compressed); Caddy caches fingerprinted files for a year
 - [ ] Production logging without SQL text or personal data
 - [ ] Cloudflare Web Analytics: privacy-friendly visitor stats (page views, countries, devices) — free, no cookies, so no consent banner; add the beacon script to `frontend/index.html` with the site token
 
