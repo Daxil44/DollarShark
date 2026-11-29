@@ -136,3 +136,18 @@ footer span { padding: 0 .3rem; }
 .account-link:hover { color: #167553; }
 .account-details dt { color: #6c817b; font-weight: 600; font-size: .9rem; }
 .danger-zone { border-color: #f1c9c3; }
+
+/* Bank badges + institution picker */
+.institution-badge { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: #fff; font-weight: 800; letter-spacing: -.02em; border-radius: 8px; line-height: 1; user-select: none; }
+.institution-badge-md { min-width: 32px; height: 32px; padding: 0 4px; font-size: .8rem; }
+.institution-badge-sm { min-width: 26px; height: 26px; padding: 0 3px; font-size: .68rem; border-radius: 7px; }
+.institution-badge.is-long.institution-badge-md { font-size: .62rem; }
+.institution-badge.is-long.institution-badge-sm { font-size: .55rem; }
+.institution-badge-other { background: #e9efed; color: #5d6f6c; font-weight: 600; }
+.institution-option { display: inline-flex; align-items: center; gap: .6rem; }
+.institution-toggle { width: 100%; display: flex; align-items: center; justify-content: space-between; text-align: left; background: #fff; border: 1px solid #dee2e6; min-height: 44px; }
+.institution-toggle:hover, .institution-toggle:focus, .institution-toggle.show { background: #fff; border-color: #9fd5bf; }
+.institution-menu { width: 100%; max-height: 320px; overflow-y: auto; }
+.institution-menu .dropdown-item { padding: .4rem .9rem; }
+.institution-menu .dropdown-item.active, .institution-menu .dropdown-item:active { background: #e8f5ef; color: #10292f; }
+.account-cell { display: flex; align-items: center; gap: .75rem; }

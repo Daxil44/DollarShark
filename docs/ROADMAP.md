@@ -65,19 +65,20 @@ Suggested PRs: (1) production setup + error handling + upload limit → (2) CI �
 
 ### Stage 4 — Production configuration and security *(hosting Phase 2)*
 
-- [ ] Separate development and production settings
-- [ ] Environment variables and secrets (DB password, SMTP, Google keys) — never in git
-- [ ] Frontend production build uses same-origin API URLs
-- [ ] Verify secure cookies, CSRF and CORS in production mode
+- [x] Separate development and production settings
+- [x] Environment variables and secrets (DB password, SMTP, Google keys, backup keys) — only in the server's `.env`, never in git
+- [x] Frontend production build uses same-origin API URLs
+- [x] Verify secure cookies, CSRF and CORS in production mode (live site over HTTPS)
 - [x] Database not publicly exposed (no published port)
-- [ ] Verify authentication and multi-user isolation
+- [x] Verify authentication and multi-user isolation (Stage 9 two-account check)
 
 **Done when:** the Docker stack runs in Production mode and two accounts cannot see each other's data.
 
 ### Stage 5 — AWS fundamentals and Lightsail *(hosting Phase 3)*
 
-- [ ] Create AWS account and a billing budget alert (e.g. $5/month)
-- [ ] Understand IAM; use an IAM user/role instead of the root account
+- [x] Create AWS account (Free plan: $100 credits, ends ~late May 2027)
+- [x] Billing budget alert: "DollarShark monthly", $10/month (normal usage ≈ $5–6), emails at 85%, 100% and forecast
+- [x] Understand IAM: least-privilege IAM user `dollarshark-backup` for S3 backups
 - [x] Create a Lightsail Ubuntu instance ($5 / 512 MB + 2 GB swap in Ohio: the AWS Free plan blocks bigger sizes)
 - [x] Static IP, SSH key access, firewall (only 22, 80, 443)
 - [ ] Basic Linux server administration
@@ -92,8 +93,8 @@ Suggested PRs: (1) production setup + error handling + upload limit → (2) CI �
 - [x] ~~Configure Nginx~~ Caddy does this (reverse proxy + automatic HTTPS)
 - [x] Domain name and HTTPS: `dollarshark.ca` (GoDaddy, renews Nov 2027), Let's Encrypt via Caddy
 - [x] Email provider: Gmail App Password
-- [ ] Turn on Continue with Google with the production redirect URI
-- [ ] Test registration, email confirmation, login and transactions
+- [x] Turn on Continue with Google with the production redirect URI (`https://dollarshark.ca/signin-google`; Google Cloud project `dollarshark`, consent screen in production, privacy page at `/privacy`) — 2026-11-28
+- [x] Test registration, email confirmation, login and transactions
 
 **Done when:** friends can open `https://<your-domain>`, sign up, confirm and add transactions.
 
@@ -147,6 +148,7 @@ Suggested PRs: (1) production setup + error handling + upload limit → (2) CI �
 - [ ] Cloudflare Web Analytics: privacy-friendly visitor stats (page views, countries, devices) — free, no cookies, so no consent banner; add the beacon script to `frontend/index.html` with the site token
 
 ### Stage 11 — Smarter imports
+- [x] Institution picker on Add account: 19 Canadian banks/cards with coloured initials badges + "Other" for anything else (badge also shown in the accounts list)
 - [ ] More statement formats: TD, RBC, CIBC, BMO
 - [ ] "Map my columns" screen for unknown CSVs
 - [ ] XLSX statement parsing
