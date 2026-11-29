@@ -3,8 +3,21 @@ import { Alert, Badge, Button, Form, Modal, Pagination, Spinner, Table } from 'r
 import { Link } from 'react-router-dom';
 import { api, apiErrorMessage } from '../api';
 import type { Account, Category, DuplicateCheck, StatementCsvCandidate, StatementCsvPreview, StatementImport, StatementImportCandidateChange, StatementImportConfirmationResult, StatementImportPage } from '../types';
+import { findInstitution } from '../institutions';
 
 const pageSize = 25;
+
+/** The bank (as named in the institution picker) a detected CSV format clearly belongs to, if any. */
+function bankForFormat(format: string | null | undefined): string | undefined {
+  switch (format) {
+    case 'RBC': return 'RBC Royal Bank';
+    case 'BMO bank account':
+    case 'BMO Mastercard': return 'BMO';
+    case 'Scotiabank': return 'Scotiabank';
+    case 'American Express': return 'American Express';
+    default: return undefined;
+  }
+}
 const emptyPage: StatementImportPage = { items: [], page: 1, pageSize, totalCount: 0, totalPages: 0 };
 
 function formatFileSize(bytes: number): string {
@@ -197,6 +210,10 @@ export default function StatementsPage() {
   }
 
   const statementAccount = csvPreview ? accounts.find(account => account.id === csvPreview.statement.financialAccountId) : undefined;
+  // Only formats recognised from their column names name a bank reliably (TD/CIBC "no header row" is a best guess).
+  const fileBank = bankForFormat(csvPreview?.result.detectedFormat);
+  const accountBank = statementAccount ? findInstitution(statementAccount.institution)?.name : undefined;
+  const formatBankMismatch = fileBank && accountBank && fileBank !== accountBank ? { fileBank, accountBank } : null;
   const normalizedAmount = (row: ReviewRow): number | null => {
     if (row.amount === null || !row.transactionType) return null;
     if (csvPreview?.statement.statementType === 'CreditCard') {
@@ -358,8 +375,9 @@ export default function StatementsPage() {
           <Button variant="outline-secondary" size="sm" onClick={() => setCsvPreview(null)}>Close preview</Button>
         </div>
         <div className="d-flex gap-2 flex-wrap mb-3">
-          <Badge bg="dark">Detected: {csvPreview.rows.length}</Badge><Badge bg="success">Valid: {checkedRows.length}</Badge><Badge bg="danger">Invalid: {invalidRows.length}</Badge><Badge bg="primary">Selected: {selectedRows.length}</Badge><Badge bg="warning" text="dark">Potential duplicates: {duplicateRows.length}</Badge>
+          {csvPreview.result.detectedFormat && <Badge bg="light" text="dark" className="border">Format: {csvPreview.result.detectedFormat}</Badge>}<Badge bg="dark">Rows: {csvPreview.rows.length}</Badge><Badge bg="success">Valid: {checkedRows.length}</Badge><Badge bg="danger">Invalid: {invalidRows.length}</Badge><Badge bg="primary">Selected: {selectedRows.length}</Badge><Badge bg="warning" text="dark">Potential duplicates: {duplicateRows.length}</Badge>
         </div>
+        {formatBankMismatch && <Alert variant="warning" className="py-2 small">Heads-up: this file looks like it came from <strong>{formatBankMismatch.fileBank}</strong>, but the account <strong>{statementAccount?.name}</strong> is at <strong>{formatBankMismatch.accountBank}</strong>. Check you picked the right account before importing.</Alert>}
         <div className="row g-2 mb-3">{[...currencyTotals.entries()].map(([currency, totals]) => <div className="col-12 col-md-6" key={currency}><div className="border rounded p-2 d-flex justify-content-between"><span>{currency} · Income</span><strong className="text-success">{totals.income.toFixed(2)}</strong><span>Expenses</span><strong className="text-danger">{totals.expenses.toFixed(2)}</strong></div></div>)}</div>
         <div className="row g-2 align-items-end mb-3"><Form.Group className="col-12 col-md-5"><Form.Label>Filter transactions</Form.Label><Form.Select value={reviewFilter} onChange={event => setReviewFilter(event.target.value as ReviewFilter)}>{(['All','Valid','Invalid','Duplicates','Selected','Income','Expenses','Transfers'] as ReviewFilter[]).map(filter => <option key={filter}>{filter}</option>)}</Form.Select></Form.Group><Form.Group className="col-12 col-md-4"><Form.Label>Sort by</Form.Label><Form.Select value={reviewSort} onChange={event => setReviewSort(event.target.value as typeof reviewSort)}><option value="date">Date</option><option value="description">Description</option><option value="amount">Amount</option><option value="category">Category</option></Form.Select></Form.Group><div className="col-md-3 text-md-end small text-secondary">Showing {filteredRows.length} of {csvPreview.rows.length}</div></div>
         <div className="d-flex flex-wrap align-items-end gap-2 mb-3 p-2 rounded bg-body-tertiary">

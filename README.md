@@ -172,6 +172,18 @@ Unhandled server errors return a ProblemDetails body with a friendly title and a
 
 - `POST /api/statements/{id}/parse-csv` returns normalized candidate rows for an owned CSV statement. It is read-only: previews do not create transactions or change the statement status, and concurrent/repeated previews are safe.
 - The parser supports UTF-8 with or without BOM, quoted commas/escaped quotes, CRLF/LF, signed amounts or separate debit/credit columns. It recognizes common header aliases, but unknown institution-specific headers require a future mapping configuration; ambiguous mappings return a clear 422 error.
+- Canadian bank exports are recognized automatically, and the preview names the format it detected (`detectedFormat`):
+
+  | Bank | Export shape |
+  |---|---|
+  | TD | No header row: date, description, withdrawal, deposit, balance |
+  | CIBC | No header row: date, description, debit, credit (+ masked card number on card exports) |
+  | RBC | `Description 1/2` and `CAD$`/`USD$` amount columns (currency taken from the column) |
+  | BMO bank | "Following data is valid as of…" info lines are skipped; `Date Posted` + `Transaction Type` (DEBIT/CREDIT) |
+  | BMO Mastercard | `Transaction Date`, `Posting Date`, `Transaction Amount` |
+  | Scotiabank, Amex | as before (`Sub-description`; signed `Amount`) |
+
+- Credit-card statements: amounts are returned as **positive = purchase**. Layouts that use bank signs (debit/credit columns, DEBIT/CREDIT type, RBC) are flipped for card statements; a plain signed `Amount` column keeps the file's sign (e.g. Amex, BMO Mastercard already use positive purchases).
 - Date fields use explicit invariant formats (`yyyy-MM-dd`, `yyyy/MM/dd`, US `M/d/yyyy` and `M/d/yy`, `yyyyMMdd`, `d-MMM-yyyy`, `MMM d, yyyy`, or `MMMM d, yyyy`). Amounts use `.` as decimal separator, optional correctly grouped `,` thousands separators, up to four fractional digits, optional currency symbols, and parentheses or a leading sign for negatives. Debit values are normalized negative and credits positive; signed Amount values keep their sign.
 - Optional `StatementCsv:MaxRows` defaults to 10,000 (permitted configuration range 1–100,000). Parsing also enforces the configured statement file-size limit. Invalid values and wrong-width rows are returned with row diagnostics; empty files, invalid UTF-8, malformed quoting, missing/ambiguous columns, and limit violations return a clear error.
 - PDF and XLSX uploads remain stored but cannot be preview-parsed. CSV previews are temporary responses; they are not persisted.

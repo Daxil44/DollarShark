@@ -45,7 +45,8 @@ public sealed record StatementCsvCandidate(
 public sealed record StatementCsvPreview(
     IReadOnlyList<StatementCsvCandidate> Candidates,
     int ValidRows,
-    int InvalidRows);
+    int InvalidRows,
+    string? DetectedFormat = null);
 public sealed record StatementImportCandidateChange(
     int SourceRowNumber, bool Selected, DateOnly? TransactionDate, string? Description,
     decimal? Amount, string? TransactionType, Guid? CategoryId, string? DuplicateDecision = null,
@@ -78,7 +79,8 @@ public interface IStatementStorage
 
 public interface IStatementCsvParser
 {
-    Task<StatementCsvPreview> ParseAsync(Stream content, int maxRows, CancellationToken cancellationToken);
+    /// <param name="statementType">"Bank" or "CreditCard". Credit-card amounts come back as positive = purchase.</param>
+    Task<StatementCsvPreview> ParseAsync(Stream content, int maxRows, CancellationToken cancellationToken, string statementType = "Bank");
 }
 
 public interface IStatementImportRepository
@@ -259,7 +261,7 @@ public sealed class StatementImportService(
             await using var content = await storage.OpenReadAsync(statement.StorageKey, cancellationToken);
             if (content.CanSeek && content.Length > options.MaxFileSizeBytes)
                 return new UseCaseResult<StatementCsvPreview>(null, StatusCodes.Status413PayloadTooLarge, "The statement file exceeds the configured size limit.");
-            var preview = await csvParser.ParseAsync(content, csvOptions.MaxRows, cancellationToken);
+            var preview = await csvParser.ParseAsync(content, csvOptions.MaxRows, cancellationToken, statement.StatementType);
             var currency = await repository.GetAccountCurrencyForUserAsync(statement.FinancialAccountId, RequireUserId(), cancellationToken) ?? "CAD";
             var duplicateRequests = preview.Candidates.Select(candidate => new DuplicateDetectionRequest(candidate.TransactionDate,
                 candidate.Description, NormalizePreviewAmount(statement.StatementType, candidate.Amount), candidate.Currency ?? currency, candidate.ReferenceNumber)).ToArray();
@@ -347,7 +349,7 @@ public sealed class StatementImportService(
         try
         {
             await using var content = await storage.OpenReadAsync(statement.StorageKey, cancellationToken);
-            preview = await csvParser.ParseAsync(content, csvOptions.MaxRows, cancellationToken);
+            preview = await csvParser.ParseAsync(content, csvOptions.MaxRows, cancellationToken, statement.StatementType);
         }
         catch (FileNotFoundException) { return UseCaseResult<StatementImportConfirmationResult>.Conflict("The stored statement file is unavailable. Upload the file again."); }
         catch (DirectoryNotFoundException) { return UseCaseResult<StatementImportConfirmationResult>.Conflict("The stored statement file is unavailable. Upload the file again."); }

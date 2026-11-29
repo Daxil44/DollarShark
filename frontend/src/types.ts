@@ -169,6 +169,7 @@ export type StatementCsvPreview = {
   candidates: StatementCsvCandidate[];
   validRows: number;
   invalidRows: number;
+  detectedFormat?: string | null;
 };
 
 export type StatementImportCandidateChange = {
