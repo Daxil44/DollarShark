@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Alert, Badge, Button, Form, Modal, Spinner, Table } from 'react-bootstrap';
 import { api, apiErrorMessage } from '../api';
 import type { Account, AccountInput } from '../types';
+import InstitutionBadge from '../components/InstitutionBadge';
+import InstitutionPicker from '../components/InstitutionPicker';
 
 const blankForm = (): AccountInput => ({ name: '', institution: '', accountType: 'Chequing', currency: 'CAD', lastFourDigits: '', openingBalance: '', openingBalanceDate: '' });
 const classificationFor = (accountType: string) => accountType === 'Credit Card' ? 'Liability' : 'Asset';
@@ -59,6 +61,10 @@ export default function AccountsPage() {
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!form.institution.trim()) {
+      setError('Choose your bank, or pick "Other" and type its name.');
+      return;
+    }
     const hasOpeningBalance = form.openingBalance.trim() !== '';
     const hasOpeningDate = form.openingBalanceDate !== '';
     if (hasOpeningBalance !== hasOpeningDate) {
@@ -124,7 +130,7 @@ export default function AccountsPage() {
         <Table responsive hover className="align-middle mb-0">
           <thead><tr><th>Account</th><th>Type</th><th>Balance</th><th>Currency</th><th>Status</th><th className="text-end">Actions</th></tr></thead>
           <tbody>{accounts.map(account => <tr key={account.id}>
-            <td><strong>{account.name}</strong><div className="small text-secondary">{account.institution}{account.lastFourDigits ? ' · •••• ' + account.lastFourDigits : ''}</div></td>
+            <td><div className="account-cell"><InstitutionBadge name={account.institution} /><div><strong>{account.name}</strong><div className="small text-secondary">{account.institution}{account.lastFourDigits ? ' · •••• ' + account.lastFourDigits : ''}</div></div></div></td>
             <td><div>{account.accountType}</div><Badge bg={account.classification === 'Liability' ? 'warning' : 'success'} text={account.classification === 'Liability' ? 'dark' : undefined}>{account.classification}</Badge></td>
             <td>{account.calculatedBalance === null ? <span className="small text-secondary">Set opening balance to calculate</span> : <><strong>{formatCurrency(account.calculatedBalance, account.currency)}</strong>{account.classification === 'Liability' && <div className="small text-secondary">Outstanding amount owed</div>}</>}</td><td>{account.currency}</td>
             <td><Badge bg={account.isActive ? 'success' : 'secondary'}>{account.isActive ? 'Active' : 'Inactive'}</Badge></td>
@@ -138,7 +144,7 @@ export default function AccountsPage() {
         <Modal.Body>
           {error && <Alert variant="danger">{error}</Alert>}
           <Form.Group className="mb-3"><Form.Label>Account name</Form.Label><Form.Control required maxLength={120} value={form.name} onChange={event => setForm({ ...form, name: event.target.value })} placeholder="Everyday chequing" /></Form.Group>
-          <Form.Group className="mb-3"><Form.Label>Institution</Form.Label><Form.Control required maxLength={120} value={form.institution} onChange={event => setForm({ ...form, institution: event.target.value })} placeholder="Bank or credit union" /></Form.Group>
+          <Form.Group className="mb-3"><Form.Label htmlFor="account-institution">Institution</Form.Label><InstitutionPicker key={editing?.id ?? 'new'} id="account-institution" value={form.institution} onChange={institution => { setForm(current => ({ ...current, institution })); if (institution) setError(''); }} /></Form.Group>
           <Form.Group className="mb-3"><Form.Label>Account type</Form.Label><Form.Select value={form.accountType} onChange={event => setForm({ ...form, accountType: event.target.value })}><option>Chequing</option><option>Savings</option><option>Credit Card</option><option>Investment</option></Form.Select><Form.Text>This account is classified as a {classificationFor(form.accountType).toLowerCase()}.</Form.Text></Form.Group>
           <div className="row">
             <Form.Group className="col-sm-6 mb-3"><Form.Label>{form.accountType === 'Credit Card' ? 'Opening outstanding balance' : 'Opening balance'}</Form.Label><div className="input-group"><span className="input-group-text">{form.currency || 'Currency'}</span><Form.Control className="form-control" type="number" step="0.0001" min={`-${openingBalanceMax}`} max={openingBalanceMax} value={form.openingBalance} onChange={event => setForm({ ...form, openingBalance: event.target.value })} placeholder="0.00" aria-label="Opening balance amount" /></div><Form.Text>Leave both opening fields blank if unknown. Then DollarShark will not show a calculated balance.</Form.Text></Form.Group>
