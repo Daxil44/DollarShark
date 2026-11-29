@@ -149,7 +149,8 @@ Suggested PRs: (1) production setup + error handling + upload limit → (2) CI �
 
 ### Stage 11 — Smarter imports
 - [x] Institution picker on Add account: 19 Canadian banks/cards with coloured initials badges + "Other" for anything else (badge also shown in the accounts list)
-- [ ] More statement formats: TD, RBC, CIBC, BMO
+- [x] More statement formats: TD, CIBC (no header row), RBC (CAD$/USD$), BMO bank (info lines + DEBIT/CREDIT) and BMO Mastercard — auto-detected; the import preview shows the detected format and warns if the file's bank doesn't match the account's bank
+- [ ] Test with real exports from friends (layouts were built from the banks' published export shapes)
 - [ ] "Map my columns" screen for unknown CSVs
 - [ ] XLSX statement parsing
 
