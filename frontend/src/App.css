@@ -3,8 +3,11 @@
 .brand { color: #173d38 !important; font-weight: 750; letter-spacing: -.04em; font-size: 1.3rem; display: flex; align-items: center; text-decoration: none; }
 .dollarshark-brand { display: inline-flex; align-items: center; gap: .62rem; color: #123c46; }
 .dollarshark-mark { display: block; width: 38px; height: 38px; flex: 0 0 auto; }
-.dollarshark-wordmark { color: #123c46; font-size: 1.28rem; font-weight: 800; letter-spacing: -.055em; white-space: nowrap; }
+.dollarshark-wordmark { color: #123c46; font-size: 1.28rem; font-weight: 750; letter-spacing: -.035em; white-space: nowrap; }
 .dollarshark-wordmark span { color: #16845d; }
+.auth-aside .dollarshark-wordmark span { color: #5dd3a0; }
+/* On dark backgrounds the coin's dark edge disappears: a faint light outline keeps its round shape. */
+.auth-aside .dollarshark-mark { border-radius: 50%; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .28); }
 .auth-card .dollarshark-mark { width: 44px; height: 44px; }
 .topbar .nav-link { color: #62716f; font-weight: 550; margin-left: .5rem; }
 .topbar .nav-link.active, .topbar .nav-link:hover { color: #167553; }
