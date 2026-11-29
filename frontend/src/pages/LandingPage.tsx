@@ -198,7 +198,7 @@ export default function LandingPage() {
       <div className="landing-container footer-inner">
         <DollarSharkLogo />
         <span>Personal finance, made clearer.</span>
-        <div className="footer-links"><Link to="/login">Sign in</Link><Link to="/register">Create account</Link></div>
+        <div className="footer-links"><Link to="/privacy">Privacy</Link><Link to="/login">Sign in</Link><Link to="/register">Create account</Link></div>
       </div>
     </footer>
   </div>;

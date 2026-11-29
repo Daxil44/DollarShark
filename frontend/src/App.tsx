@@ -11,6 +11,7 @@ import StatementsPage from './pages/StatementsPage';
 import DashboardPage from './pages/DashboardPage';
 import AccountPage from './pages/AccountPage';
 import LandingPage from './pages/LandingPage';
+import PrivacyPage from './pages/PrivacyPage';
 import { ConfirmEmailPage, ForgotPasswordPage, ResetPasswordPage } from './pages/AccountEmailPages';
 import DollarSharkLogo from './components/DollarSharkLogo';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -64,7 +65,7 @@ function ProtectedApp() {
         <Route path="/account" element={<AccountPage />} />
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes></ErrorBoundary>
-      <footer>DollarShark <span>·</span> Personal finance, made clearer.</footer>
+      <footer>DollarShark <span>·</span> Personal finance, made clearer. <span>·</span> <Link to="/privacy">Privacy</Link></footer>
     </Container></main>
   </div>;
 }
@@ -84,6 +85,7 @@ export default function App() {
     <Route path="/forgot-password" element={<ForgotPasswordPage />} />
     <Route path="/reset-password" element={<ResetPasswordPage />} />
     <Route path="/confirm-email" element={<ConfirmEmailPage />} />
+    <Route path="/privacy" element={<PrivacyPage />} />
     <Route path="*" element={<ProtectedApp />} />
   </Routes>;
 }

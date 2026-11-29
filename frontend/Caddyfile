@@ -7,6 +7,11 @@
 		max_size 16MB
 	}
 
+	# One address for everyone: www.example.com → example.com. Login cookies and the Google sign-in
+	# callback only work on the exact address the app is configured for (SITE_URL / FrontendOrigin).
+	@www header_regexp www Host ^www\.(.+)$
+	redir @www https://{re.www.1}{uri} permanent
+
 	header {
 		# Browsers remember for 180 days to use only HTTPS for this site (ignored on plain-http local tests).
 		Strict-Transport-Security "max-age=15552000"
