@@ -74,6 +74,9 @@ export default function StatementsPage() {
   const [reviewSort, setReviewSort] = useState<'date' | 'description' | 'amount' | 'category'>('date');
   const [confirming, setConfirming] = useState(false);
   const [confirmationOpen, setConfirmationOpen] = useState(false);
+  const [newCategoryName, setNewCategoryName] = useState('');
+  const [newCategoryParent, setNewCategoryParent] = useState('');
+  const [addingCategory, setAddingCategory] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [historySearch, setHistorySearch] = useState('');
@@ -131,11 +134,14 @@ export default function StatementsPage() {
     form.append('statementType', statementType);
     form.append('file', file);
     try {
-      await api.post<StatementImport>('/api/statements', form, { onUploadProgress: event => setUploadProgress(event.total ? Math.round(event.loaded * 100 / event.total) : 0) });
+      const uploaded = await api.post<StatementImport>('/api/statements', form, { onUploadProgress: event => setUploadProgress(event.total ? Math.round(event.loaded * 100 / event.total) : 0) });
       setFile(null);
       formElement.reset();
+      // A new statement replaces whatever review was open, so you never edit the old file by mistake.
+      setCsvPreview(null);
       setNotice('Statement uploaded. Its contents have not been imported or parsed.');
       await loadStatements(1);
+      if (uploaded.data.originalFileName.toLowerCase().endsWith('.csv')) await parseCsv(uploaded.data);
     } catch (uploadError) {
       setError(apiErrorMessage(uploadError));
     } finally {
@@ -177,6 +183,27 @@ export default function StatementsPage() {
       setDetailsOpen(true);
     } catch (detailError) {
       setError(apiErrorMessage(detailError));
+    }
+  }
+
+  async function addCategory(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const name = newCategoryName.trim();
+    if (!name) return;
+    setError('');
+    setNotice('');
+    setAddingCategory(true);
+    try {
+      await api.post('/api/categories', { name, parentCategoryId: newCategoryParent || null });
+      const response = await api.get<Category[]>('/api/categories');
+      setCategories(response.data);
+      setNewCategoryName('');
+      setNewCategoryParent('');
+      setNotice(`Category "${name}" added. Pick it in any row, or use "Apply category to selected".`);
+    } catch (categoryError) {
+      setError(apiErrorMessage(categoryError));
+    } finally {
+      setAddingCategory(false);
     }
   }
 
@@ -377,6 +404,12 @@ export default function StatementsPage() {
         <div className="d-flex gap-2 flex-wrap mb-3">
           {csvPreview.result.detectedFormat && <Badge bg="light" text="dark" className="border">Format: {csvPreview.result.detectedFormat}</Badge>}<Badge bg="dark">Rows: {csvPreview.rows.length}</Badge><Badge bg="success">Valid: {checkedRows.length}</Badge><Badge bg="danger">Invalid: {invalidRows.length}</Badge><Badge bg="primary">Selected: {selectedRows.length}</Badge><Badge bg="warning" text="dark">Potential duplicates: {duplicateRows.length}</Badge>
         </div>
+        <Form onSubmit={addCategory} className="d-flex flex-wrap align-items-end gap-2 mb-3 p-2 rounded border review-new-category" aria-label="Add a category">
+          <Form.Group><Form.Label className="small mb-1">New category</Form.Label><Form.Control size="sm" maxLength={100} value={newCategoryName} onChange={event => setNewCategoryName(event.target.value)} placeholder="Coffee shops" disabled={addingCategory || confirming} /></Form.Group>
+          <Form.Group><Form.Label className="small mb-1">Inside (optional)</Form.Label><Form.Select size="sm" value={newCategoryParent} onChange={event => setNewCategoryParent(event.target.value)} disabled={addingCategory || confirming}><option value="">No parent</option>{categories.filter(category => !category.parentCategoryId).map(category => <option key={category.id} value={category.id}>{category.name}</option>)}</Form.Select></Form.Group>
+          <Button type="submit" size="sm" variant="outline-dark" disabled={addingCategory || confirming || !newCategoryName.trim()}>{addingCategory ? 'Adding…' : '＋ Add category'}</Button>
+          <span className="small text-secondary">It shows up in every row's category list right away.</span>
+        </Form>
         {formatBankMismatch && <Alert variant="warning" className="py-2 small">Heads-up: this file looks like it came from <strong>{formatBankMismatch.fileBank}</strong>, but the account <strong>{statementAccount?.name}</strong> is at <strong>{formatBankMismatch.accountBank}</strong>. Check you picked the right account before importing.</Alert>}
         <div className="row g-2 mb-3">{[...currencyTotals.entries()].map(([currency, totals]) => <div className="col-12 col-md-6" key={currency}><div className="border rounded p-2 d-flex justify-content-between"><span>{currency} · Income</span><strong className="text-success">{totals.income.toFixed(2)}</strong><span>Expenses</span><strong className="text-danger">{totals.expenses.toFixed(2)}</strong></div></div>)}</div>
         <div className="row g-2 align-items-end mb-3"><Form.Group className="col-12 col-md-5"><Form.Label>Filter transactions</Form.Label><Form.Select value={reviewFilter} onChange={event => setReviewFilter(event.target.value as ReviewFilter)}>{(['All','Valid','Invalid','Duplicates','Selected','Income','Expenses','Transfers'] as ReviewFilter[]).map(filter => <option key={filter}>{filter}</option>)}</Form.Select></Form.Group><Form.Group className="col-12 col-md-4"><Form.Label>Sort by</Form.Label><Form.Select value={reviewSort} onChange={event => setReviewSort(event.target.value as typeof reviewSort)}><option value="date">Date</option><option value="description">Description</option><option value="amount">Amount</option><option value="category">Category</option></Form.Select></Form.Group><div className="col-md-3 text-md-end small text-secondary">Showing {filteredRows.length} of {csvPreview.rows.length}</div></div>
