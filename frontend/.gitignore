@@ -8,3 +8,4 @@ coverage/
 .vite/
 
 !.env.development
+!.env.production
