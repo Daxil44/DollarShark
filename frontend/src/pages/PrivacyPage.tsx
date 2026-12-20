@@ -16,7 +16,7 @@ export default function PrivacyPage() {
     <main className="landing-container privacy">
       <span className="kicker">Privacy</span>
       <h1>Privacy policy</h1>
-      <p className="privacy-updated">Last updated: November 28, 2026</p>
+      <p className="privacy-updated">Last updated: December 5, 2026</p>
 
       <p>DollarShark is a small personal-finance app run by an individual developer and offered free of charge. This page explains, in plain language, what we store, why, and how you stay in control.</p>
 
@@ -33,6 +33,7 @@ export default function PrivacyPage() {
       <ul>
         <li>No ads, no selling or sharing of your data, no tracking or advertising cookies.</li>
         <li>The only cookies are the ones needed to keep you signed in and protect forms.</li>
+        <li>Visit counts come from Cloudflare Web Analytics, which uses no cookies and doesn't follow you to other websites.</li>
       </ul>
 
       <h2>Where your data is kept</h2>
@@ -43,6 +44,7 @@ export default function PrivacyPage() {
         <li><strong>Amazon Web Services:</strong> hosting, database and backups.</li>
         <li><strong>Google (Gmail):</strong> sends account emails such as email confirmation and password reset.</li>
         <li><strong>Google Sign-In</strong> (optional): only if you choose <em>Continue with Google</em>. We receive your email address and whether Google has verified it.</li>
+        <li><strong>Cloudflare Web Analytics:</strong> counts page visits (which page, country, browser and device type) so we know how the site is used. It sets no cookies, doesn't see your finance data, and doesn't build a profile of you.</li>
       </ul>
 
       <h2>Deleting your data</h2>
